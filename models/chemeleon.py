@@ -102,7 +102,8 @@ class CheMeleonModel(nn.Module):
         return groups
 
     def forward(self, batch):
-        bmg = batch['bmg'].to(self.device)
+        bmg = batch['bmg']
+        bmg.to(self.device) 
         atom_hiddens = self.message_passing(bmg)          # message passing
         embedding = self.aggregation(atom_hiddens, bmg.batch)  # aggregate to a vector representation
         return self.readout(embedding)  # put it through readout head

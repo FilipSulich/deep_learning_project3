@@ -9,7 +9,7 @@ model:
   checkpoint: checkpoints/chemeleon_mp.pt   
   aggregation: mean          # mean | sum 
   freeze_encoder: false      # true trains only the readout head
-  encoder_lr: 1.0e-4         # flat, deliberately: see note below
+  encoder_lr: 1.0e-4         
   readout_lr: 1.0e-3
 
 train:
