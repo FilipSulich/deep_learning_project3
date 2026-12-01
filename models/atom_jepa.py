@@ -11,14 +11,20 @@ class Conformers(Dataset):
     def __init__(self, frame, folder, targets):
         self.frame, self.folder = frame.reset_index(drop=True), folder
         self.y = frame.reindex(columns=targets).to_numpy(dtype=np.float32)
+        
+        #added
+        self.conformer_idx = 0
 
     def __len__(self):
         return len(self.frame)
 
     def __getitem__(self, i):
         with np.load(self.folder / f'{self.frame.iloc[i].key}.npz') as d:
+            position = d['pos']
+            if position.ndim == 3:
+                position = position[self.conformer_idx % len(position)]
             return {'atomic_numbers': torch.tensor(d['z'], dtype=torch.long),
-                    'node_coordinates': torch.tensor(d['pos'], dtype=torch.float32),
+                    'node_coordinates': torch.tensor(position, dtype=torch.float32),
                     'y': torch.tensor(self.y[i])}
 
 
@@ -26,8 +32,7 @@ class AtomJEPAModel(nn.Module):
     def __init__(self, cfg, readout, n_targets, data_dir, device):
         super().__init__()
         self.cfg, self.folder = cfg, data_dir / 'conformers'
-        self.encoder = AtomJEPA.from_pretrained(cfg.checkpoint, device=device,
-                                                precision=cfg.precision, cuequivariance=False)
+        self.encoder = AtomJEPA.from_pretrained(cfg.checkpoint, device=device, precision=cfg.precision, cuequivariance=False)
         self.encoder.set_grad_checkpointing(not cfg.freeze_encoder)
         self.encoder.requires_grad_(not cfg.freeze_encoder)
         self.readout = build_readout(readout, self.encoder.embedding_dim, n_targets).to(self.encoder.device)

@@ -1,0 +1,4 @@
+type: custom
+dropout: 0.3
+hidden_dim: 512
+num_layers: 3
