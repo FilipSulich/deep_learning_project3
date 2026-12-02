@@ -18,6 +18,7 @@ set -euo pipefail
 MODEL="${MODEL:-atom_jepa}"
 TASK="${TASK:-regression}"
 OVERRIDES="${OVERRIDES:-}"
+SEED="${SEED:-42}"
 
 # Submit from the starter directory. Set up this venv BEFORE submitting.
 cd "${LS_SUBCWD:?Submit using bsub from the starter directory}"
@@ -35,5 +36,5 @@ python -c 'import torch; assert torch.cuda.is_available(), "CUDA-enabled PyTorch
 for f in train val test; do
     [[ -f "data/$TASK/$f.csv" ]] || { echo "Missing data/$TASK/$f.csv; run prepare_data.sh first" >&2; exit 2; }
 done
-# Results go to runs/<task>/<model>/<timestamp>/ (set in conf/config.yaml).
-python -u finetune.py model="$MODEL" task="$TASK" seed=42 device=cuda $OVERRIDES
+# Results go to runs/<task>/<model>/<timestamp>/ (set in conf/conOfig.yaml).
+python -u finetune.py model="$MODEL" task="$TASK" seed="$SEED" device=cuda $OVERRIDES
