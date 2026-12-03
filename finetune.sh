@@ -1,5 +1,5 @@
 #!/bin/bash
-#BSUB -q gpuv100
+#BSUB -q gpua100
 #BSUB -J cyp_finetune
 #BSUB -n 4
 #BSUB -R "span[hosts=1]"
@@ -16,7 +16,7 @@ set -euo pipefail
 # TASK: regression | classification
 # OVERRIDES: extra Hydra overrides separated by spaces, e.g. OVERRIDES="train.epochs=50"
 MODEL="${MODEL:-atom_jepa}"
-TASK="${TASK:-regression}"
+TASK="${TASK:-classification}"
 OVERRIDES="${OVERRIDES:-}"
 SEED="${SEED:-42}"
 
@@ -36,5 +36,14 @@ python -c 'import torch; assert torch.cuda.is_available(), "CUDA-enabled PyTorch
 for f in train val test; do
     [[ -f "data/$TASK/$f.csv" ]] || { echo "Missing data/$TASK/$f.csv; run prepare_data.sh first" >&2; exit 2; }
 done
+# Results go to runs/<task>/<model>/<timestamp>/ (set in conf/config.yaml).
+# python -u finetune.py model="$MODEL" task="$TASK" seed=42 device=cuda $OVERRIDES
+
+
+# python -u finetune.py model=atom_jepa task=classification train.epochs=50 train.batch_size=8 seed=42 device=cuda hydra.run.dir=runs/classification
+
+# python -u finetune_optuna.py
+# python -u finetune.py model=atom_jepa task=regression train.epochs=50 train.batch_size=8 seed=42 device=cuda hydra.run.dir=runs/regression
+
 # Results go to runs/<task>/<model>/<timestamp>/ (set in conf/conOfig.yaml).
 python -u finetune.py model="$MODEL" task="$TASK" seed="$SEED" device=cuda $OVERRIDES

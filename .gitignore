@@ -3,7 +3,16 @@
 __pycache__/
 *.pyc
 data/
+data_10conf/
 runs/
-outputs/*
+outputs/
+new_runs/
 !outputs/.gitkeep
+.DS_Store
+.vscode/
+optuna_*
+
+conf10_*
+figures_new/
+misc/
 checkpoints/

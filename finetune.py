@@ -30,7 +30,6 @@ def masked_loss(pred, y, task, mean, std):
         return nn.functional.mse_loss(pred[mask], ((y - mean) / std)[mask])
     return nn.functional.binary_cross_entropy_with_logits(pred[mask], y[mask])
 
-
 def metrics(frame, predictions, targets, task):
     result = {}
     for j, target in enumerate(targets):
@@ -83,15 +82,18 @@ def train_torch(cfg, train, val, targets, task, data, out):
     """Trains a torch model with the epoch loop; returns a function frame -> predictions."""
     if cfg.train.epochs < 1 or cfg.train.batch_size < 1:
         raise ValueError('epochs and batch_size must be positive')
+    
+    
     model = MODELS[cfg.model.type](cfg.model, cfg.readout, len(targets), data, cfg.device)
+
     model.fit_preprocessing(train)  # Feature scaling etc. is fitted on the training split ONLY.
     mean = torch.zeros(len(targets), device=model.device)
     std = torch.ones_like(mean)
     if task == 'regression':
         # Fit scaling on the training fold ONLY, separately for each observed endpoint.
         mean = torch.tensor(train[targets].mean().to_numpy(), dtype=torch.float32, device=model.device)
-        std = torch.tensor(train[targets].std(ddof=0).to_numpy(), dtype=torch.float32,
-                           device=model.device).clamp_min(1e-6)
+        std = torch.tensor(train[targets].std(ddof=0).to_numpy(), dtype=torch.float32, device=model.device).clamp_min(1e-6)
+    
     batch_size = cfg.train.batch_size
     train_loader = model.loader(train, targets, batch_size, shuffle=True)
     train_eval_loader = model.loader(train, targets, batch_size) # extra unshuffled train loader for training eval

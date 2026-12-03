@@ -1,5 +1,4 @@
-# MLP from embedding to predictions.
 type: mlp
+dropout: 0.3
 hidden_dim: 512
-num_layers: 3     # Linear layers, including the output layer
-dropout: 0.1
+num_layers: 3
