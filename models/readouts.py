@@ -42,7 +42,7 @@ class CustomReadout(nn.Module):
 
 class LinearReadout(nn.Module):
     def __init__(self, in_dim, n_targets, dropout=0.0, hidden_dim=0, num_layers=0):
-        #TODO the last three params were added for compatability reasons - will be removed later !
+        #The last three params were added for compatability reasons
         super().__init__()
         self.linear = nn.Linear(in_dim, n_targets)
 
