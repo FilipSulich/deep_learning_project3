@@ -129,3 +129,20 @@ Every model goes through the same training loop, metrics and test evaluation, so
 
 - Two molecules (`OCNT-0453746`, `OCNT-0453782`) are excluded because their SMILES have impossible stereochemistry, so no 3D conformer exists. Both only have a negative CYP3A4 TDI label.
 - Atom-JEPA runs in fp32 by default, because V100 GPUs do not support bf16 natively. On L40s or A100s, `model.precision=bf16` is faster.
+
+## Running CheMeleon
+
+`model=chemeleon` fine-tunes a [CheMeleon](https://arxiv.org/abs/2506.15792) D-MPNN on 2D molecular graphs built from the `SMILES` column of the split CSVs. The encoder weights are not in this repository: download them once into `checkpoints/`, which is where `conf/model/chemeleon.yaml` expects them.
+
+```bash
+mkdir -p checkpoints
+curl -L -o checkpoints/chemeleon_mp.pt https://zenodo.org/records/15460715/files/chemeleon_mp.pt
+```
+
+ `chemprop==2.3.1` is already in `requirements.txt`, so no extra install step is needed. Then submit as usual:
+
+```bash
+bsub -env "MODEL=chemeleon, TASK=regression" < finetune.sh
+```
+
+The checkpoint contains the message-passing block only, so the readout head is trained from scratch while the encoder can be fine-tuned. Set `model.freeze_encoder=true` to train the head alone. All other configurable paramaters are found in `chameleon.yaml`.

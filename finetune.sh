@@ -18,6 +18,7 @@ set -euo pipefail
 MODEL="${MODEL:-atom_jepa}"
 TASK="${TASK:-classification}"
 OVERRIDES="${OVERRIDES:-}"
+SEED="${SEED:-42}"
 
 # Submit from the starter directory. Set up this venv BEFORE submitting.
 cd "${LS_SUBCWD:?Submit using bsub from the starter directory}"
@@ -41,6 +42,8 @@ done
 
 # python -u finetune.py model=atom_jepa task=classification train.epochs=50 train.batch_size=8 seed=42 device=cuda hydra.run.dir=runs/classification
 
-python -u finetune_optuna.py
+# python -u finetune_optuna.py
 # python -u finetune.py model=atom_jepa task=regression train.epochs=50 train.batch_size=8 seed=42 device=cuda hydra.run.dir=runs/regression
 
+# Results go to runs/<task>/<model>/<timestamp>/ (set in conf/conOfig.yaml).
+python -u finetune.py model="$MODEL" task="$TASK" seed="$SEED" device=cuda $OVERRIDES

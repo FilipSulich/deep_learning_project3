@@ -56,7 +56,7 @@ class MLPReadout(nn.Module):
     def __init__(self, in_dim, n_targets, hidden_dim=512, num_layers=3, dropout=0.1):
         super().__init__()
         dims = [in_dim] + [hidden_dim] * (num_layers - 1)
-        layers = []
+        layers = [nn.Dropout(dropout)]
         for a, b in zip(dims[:-1], dims[1:]):
             layers += [nn.Linear(a, b), nn.ReLU(), nn.Dropout(dropout)]
         self.mlp = nn.Sequential(*layers, nn.Linear(dims[-1], n_targets))

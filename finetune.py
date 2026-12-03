@@ -96,6 +96,7 @@ def train_torch(cfg, train, val, targets, task, data, out):
     
     batch_size = cfg.train.batch_size
     train_loader = model.loader(train, targets, batch_size, shuffle=True)
+    train_eval_loader = model.loader(train, targets, batch_size) # extra unshuffled train loader for training eval
     val_loader = model.loader(val, targets, batch_size)
     optimizer = torch.optim.AdamW(model.param_groups(), weight_decay=cfg.train.weight_decay)
     best = float('inf')
@@ -130,6 +131,13 @@ def train_torch(cfg, train, val, targets, task, data, out):
             best = selection
             torch.save({'model': model.state_dict(), 'mean': mean, 'std': std,
                         'epoch': epoch, 'config': cfg_dict(cfg)}, out / 'best.pt')
+        # extra file for compact training assesment and graph data
+        train_score = metrics(train, predict(model, train_eval_loader, task, mean, std), 
+                              targets, task)['macro_ST-RAE' if task == 'regression' else 'macro_MCC'] # get only the main metric
+        train_record = {'epoch': epoch, 'train_loss': record['train_loss'],'train_score': train_score, 'validation_score': primary}
+        with (out / 'training.jsonl').open('a') as f:
+            f.write(json.dumps(train_record) + '\n')
+
     saved = torch.load(out / 'best.pt', map_location=model.device, weights_only=True)
     model.load_state_dict(saved['model'])
     mean, std = saved['mean'], saved['std']
